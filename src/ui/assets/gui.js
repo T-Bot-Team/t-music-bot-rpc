@@ -676,7 +676,8 @@ async function loadSettings(settingsToLoad) {
         setC('audio_manageBus', a.manageBus);
         setS('audio_listenVolume', a.listenVolume ?? 75);
         if (el('val_listenVolume')) el('val_listenVolume').innerText = a.listenVolume ?? 75;
-        applyAudioBusUI(); refreshAudioBus();
+        applyAudioBusUI();
+        if (isLinuxPlatform()) refreshAudioBus();
 
         createPicker('txt_top', stripAlpha(o.textStyle?.top)); createPicker('txt_bot', stripAlpha(o.textStyle?.bottom)); setC('txt_static', o.textStyle?.isStatic);
         
@@ -845,6 +846,10 @@ async function saveSettings() {
         
         status.innerText = "Deployed Successfully!";
         setTimeout(() => status.className = '', 5000);
+        if (diff.code || diff.userId) {
+            setTimeout(checkStatus, 400);
+            setTimeout(checkStatus, 1200);
+        }
         
         // Keep the allowFirewall checked state saved and persistent
         
@@ -892,7 +897,7 @@ async function fetchDevices() {
             const og = document.createElement('optgroup');
             og.label = label;
             select.appendChild(og);
-            // Persist the stable id, display "Name (ID)" — same as the tray menu.
+            // Persist the stable id, display "Name (ID)" - same as the tray menu.
             list.forEach(d => addOption(d.label || d.name, d.id || d.name, og, d.name));
         });
     } catch (e) {}
@@ -936,7 +941,15 @@ async function audioBusPost(payload) {
     } catch (e) {}
 }
 
+function isLinuxPlatform() {
+    if (window.__PLATFORM__ && window.__PLATFORM__ !== 'unknown') {
+        return window.__PLATFORM__ === 'linux';
+    }
+    return /linux/i.test(navigator.platform || navigator.userAgent || '');
+}
+
 async function refreshAudioBus() {
+    if (!isLinuxPlatform()) return;
     try {
         const res = await fetch('/api/audio/bus', { cache: 'no-store' });
         audioBusStatus = await res.json();
@@ -946,6 +959,10 @@ async function refreshAudioBus() {
 
 function applyAudioBusUI() {
     const box = el('audio_bus_box'); if (!box) return;
+    if (!isLinuxPlatform()) {
+        box.style.display = 'none';
+        return;
+    }
     const manage = el('audio_manageBus') ? el('audio_manageBus').checked : false;
     box.style.display = 'block';
     const controls = el('audio_bus_controls');
@@ -961,7 +978,7 @@ function renderAudioBus() {
     const manage = el('audio_manageBus') ? el('audio_manageBus').checked : false;
 
     if (st.active && manage) {
-        let msg = 'Bus is live — player outputs go in here. Capture picks up its monitor automatically.';
+        let msg = 'Bus is live. Player outputs go in here and capture picks up its monitor automatically.';
         if (st.loopback) msg += ' · Loopback to your speakers is running.';
         if (!isNaN(+st.listenVolume)) {
             msg += ` · You hear it at ${st.listenVolume}%.`;
@@ -974,7 +991,7 @@ function renderAudioBus() {
         stEl.innerText = 'The audio bus exists but automatic management is off.';
         stEl.style.color = 'var(--text-dim)';
     } else {
-        stEl.innerText = st.detail ? `Not active (${st.detail})` : 'Not active yet — toggle the switch on and Deploy.';
+        stEl.innerText = st.detail ? `Not active (${st.detail})` : 'Not active yet. Toggle the switch on and Deploy.';
         stEl.style.color = 'var(--text-dim)';
     }
     const legacy = el('audio_legacy_warn');

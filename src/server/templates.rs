@@ -35,11 +35,12 @@ fn get_widget_styles(
             --inner-radius: {inner_radius};
             --outer-radius: calc(var(--inner-radius) + var(--widget-padding));
             --bg-pure: {bg_pure};
+            --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
         }}
         html, body {{ background: transparent !important; margin: 0; padding: 0; overflow: hidden; width: 100vw; height: 100vh; display: flex; align-items: flex-start; justify-content: flex-start; }}
-        body {{ font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }}
-        #scale-wrapper {{ display: inline-flex; width: max-content; max-width: 100vw; height: max-content; position: relative; opacity: {overlay_global_enabled}; transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1); }}
-        #widget {{ display: inline-flex; align-items: center; justify-content: center; padding: var(--widget-padding); border-radius: var(--outer-radius); width: calc({widget_width} - 4px); max-width: calc(100vw - 4px); height: calc({widget_height} - 4px); box-sizing: border-box; position: relative; gap: {gap}; overflow: hidden; {border_css} margin: 2px; transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), background 0.5s cubic-bezier(0.4, 0, 0.2, 1), border 0.5s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1); isolation: isolate; }}
+        body {{ font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }}
+        #scale-wrapper {{ display: inline-flex; width: max-content; max-width: 100vw; height: max-content; position: relative; opacity: {overlay_global_enabled}; transition: opacity 280ms var(--ease-out); }}
+        #widget {{ display: inline-flex; align-items: center; justify-content: center; padding: var(--widget-padding); border-radius: var(--outer-radius); width: calc({widget_width} - 4px); max-width: calc(100vw - 4px); height: calc({widget_height} - 4px); box-sizing: border-box; position: relative; gap: {gap}; overflow: hidden; {border_css} margin: 2px; transition: opacity 280ms var(--ease-out), background 280ms var(--ease-out), border-color 280ms var(--ease-out), box-shadow 280ms var(--ease-out); isolation: isolate; }}
         #bg-blur {{ position: absolute; inset: -40px; z-index: -2; filter: blur(60px); opacity: 0; background-size: cover; background-position: center; transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1); pointer-events: none; }}
         #bg-blur.visible {{ opacity: {edge_opacity}; }}
         #bg-full {{ position: absolute; inset: 0; z-index: -3; background-size: cover; background-position: center; opacity: 0; transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1); pointer-events: none; }}
@@ -225,7 +226,7 @@ fn get_widget_styles(
         @keyframes pulse {{ 0% {{ transform: scale(1); opacity: 1; }} 50% {{ transform: scale(1.3); opacity: 0.5; }} 100% {{ transform: scale(1); opacity: 1; }} }}
         #viz-canvas {{ display: none; margin-top: 5px; width: 100%; height: 100px; visibility: {viz_global_enabled}; opacity: {viz_opacity}; transition: opacity 0.4s ease, visibility 0.4s ease; }}
         #viz-canvas.visible {{ display: {viz_display} !important; }}
-        #fps-text {{ position: absolute; bottom: 15px; right: 30px; font-size: 1.2em; color: rgba(255,255,255,0.3); font-family: monospace; display: {debug_display}; z-index: 1000; }}
+        #fps-text {{ position: absolute; bottom: 15px; right: 30px; font-size: 1.2em; font-variant-numeric: tabular-nums; color: rgba(255,255,255,0.3); font-family: monospace; display: {debug_display}; z-index: 1000; }}
         #widget.idle #info, #widget.offline #info {{ min-height: 100px; }}
         #widget.idle #progress-area, #widget.idle #viz-canvas, #widget.idle #fps-text,
         #widget.offline #progress-area, #widget.offline #viz-canvas, #widget.offline #fps-text {{ display: none !important; opacity: 0 !important; visibility: hidden !important; }}
@@ -233,6 +234,9 @@ fn get_widget_styles(
         #widget.compact-minimal #progress-area {{ display: none !important; }}
         #widget.compact-minimal #track-img-wrapper {{ display: none !important; }}
         #widget.compact-bar #viz-canvas, #widget.compact-minimal #viz-canvas {{ display: none !important; }}
+        @media (prefers-reduced-motion: reduce) {{
+            *, *::before, *::after {{ animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }}
+        }}
         "##,
         padding = padding,
         inner_radius = inner_radius,

@@ -6,10 +6,11 @@ use std::time::Duration;
 
 pub async fn authenticate(ws_tx: mpsc::Sender<Message>, state: AppState, _client_id: String) {
     let mut last_log_state = 0; // 0 = init, 1 = wait uid, 2 = wait code
+    let mut settings_rx = state.read().await.overlay_tx.subscribe();
 
     loop {
         if state.read().await.is_shutting_down { break; }
-        
+
         let (uid, code, token) = {
             let s = state.read().await;
             if s.settings.is_none() { return; }
@@ -22,7 +23,10 @@ pub async fn authenticate(ws_tx: mpsc::Sender<Message>, state: AppState, _client
                 info!("[Auth] Waiting for User ID. Required for server security.");
                 last_log_state = 1;
             }
-            tokio::time::sleep(Duration::from_secs(5)).await;
+            tokio::select! {
+                _ = settings_rx.recv() => {},
+                _ = tokio::time::sleep(Duration::from_millis(250)) => {},
+            }
             continue;
         }
 
@@ -46,6 +50,9 @@ pub async fn authenticate(ws_tx: mpsc::Sender<Message>, state: AppState, _client
             info!("[Auth] Waiting for valid 6-digit Pairing Code...");
             last_log_state = 2;
         }
-        tokio::time::sleep(Duration::from_secs(5)).await;
+        tokio::select! {
+            _ = settings_rx.recv() => {},
+            _ = tokio::time::sleep(Duration::from_millis(250)) => {},
+        }
     }
 }

@@ -84,7 +84,7 @@
                         <label class="toggle-item" id="wrap_fps_toggle"><input type="checkbox" id="viz_debugFps"><span class="toggle-text">Show FPS</span></label>
                     </div>
                     <div style="margin-top: 16px; display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 14px 20px; border-radius: 12px; border: 1px solid var(--border); box-sizing: border-box; width: 100%;">
-                        <span class="toggle-text" style="font-weight: 600; font-size: 0.95rem;">Allow LAN Access (Adds Firewall Rule)</span>
+                        <span class="toggle-text" style="font-weight: 600; font-size: 0.95rem;">Allow LAN Access (Bind 0.0.0.0)</span>
                         <label class="switch" style="flex-shrink: 0;">
                             <input type="checkbox" id="sys_allowFirewall">
                             <span class="slider"></span>
@@ -360,7 +360,8 @@
     </div>
 
     <script>
-        window.__SETTINGS__ = null; // 🚀 HYDRATED BY SERVER
+        window.__SETTINGS__ = null;
+        window.__PLATFORM__ = "unknown";
     </script>
     <script src="/ui/assets/gui.js?v=8"></script>
 </body>

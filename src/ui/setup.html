@@ -15,7 +15,7 @@
             <div class="field">
                 <input type="text" id="modal_userId" placeholder="e.g. 298432708269441034" style="text-align: center; font-weight: bold; letter-spacing: 2px;">
             </div>
-            <button type="button" id="modal_submit">Verify & Continue</button>
+            <button type="button" id="modal_submit">Verify &amp; Continue</button>
         </div>
     </div>
 
@@ -34,7 +34,10 @@
         <form id="setupForm">
             <div class="card-stack">
                 <div class="card">
-                    <div class="card-header">Step 1: Device Pairing</div>
+                    <div class="card-header">
+                        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                        <span>Step 1: Device Pairing</span>
+                    </div>
                     <div class="field">
                         <label>6-Digit Pairing Code</label>
                         <input type="text" id="sys_code" placeholder="Enter code from the bot" maxlength="6">
@@ -44,7 +47,10 @@
                 </div>
 
                 <div class="card">
-                    <div class="card-header">Step 2: Stream Overlay</div>
+                    <div class="card-header">
+                        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                        <span>Step 2: Stream Overlay</span>
+                    </div>
                     <div class="toggle-grid">
                         <label class="toggle-item">
                             <input type="checkbox" id="sys_overlayEnabled" onchange="toggleOverlayOptions()">
@@ -67,19 +73,22 @@
                 </div>
 
                 <div class="card">
-                    <div class="card-header">Step 3: Shortcuts & Firewall</div>
+                    <div class="card-header">
+                        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        <span id="step3_title">Step 3: Shortcuts &amp; Network</span>
+                    </div>
                     <div class="toggle-grid">
-                        <label class="toggle-item">
+                        <label class="toggle-item win-only">
                             <input type="checkbox" id="sys_desktopShortcut" checked>
                             <span class="toggle-text">Create Desktop Shortcut</span>
                         </label>
-                        <label class="toggle-item">
+                        <label class="toggle-item win-only">
                             <input type="checkbox" id="sys_startMenuShortcut" checked>
                             <span class="toggle-text">Add to Start Menu</span>
                         </label>
                         <label class="toggle-item">
                             <input type="checkbox" id="sys_allowFirewall" checked>
-                            <span class="toggle-text">Allow LAN Access (Firewall Rule)</span>
+                            <span class="toggle-text">Allow LAN Access (Bind 0.0.0.0)</span>
                         </label>
                     </div>
                 </div>
@@ -91,6 +100,9 @@
             </div>
         </form>
     </div>
+    <script>
+        window.__PLATFORM__ = "unknown";
+    </script>
     <script src="/ui/assets/setup.js"></script>
 </body>
 </html>

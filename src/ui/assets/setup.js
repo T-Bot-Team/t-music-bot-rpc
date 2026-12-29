@@ -2,6 +2,23 @@ const el = (id) => document.getElementById(id);
 const overlayOpts = el('overlay_options');
 const vizOpts = el('viz_options');
 
+function isWindowsPlatform() {
+    if (window.__PLATFORM__ && window.__PLATFORM__ !== 'unknown') {
+        return window.__PLATFORM__ === 'windows';
+    }
+    return /win/i.test(navigator.platform || navigator.userAgent || '');
+}
+
+if (!isWindowsPlatform()) {
+    document.querySelectorAll('.win-only').forEach((node) => {
+        node.style.display = 'none';
+        const input = node.querySelector('input[type="checkbox"]');
+        if (input) input.checked = false;
+    });
+    const step3Title = el('step3_title');
+    if (step3Title) step3Title.textContent = 'Step 3: Network Access';
+}
+
 function toggleOverlayOptions() {
     if (el('sys_overlayEnabled').checked) {
         overlayOpts.classList.add('visible');
@@ -97,14 +114,16 @@ async function saveSettings(e) {
             state.overlay.visualizer.audioDevice = el('sys_audioDevice').value;
         }
 
+        const desktopShortcutEl = el('sys_desktopShortcut');
+        const startMenuShortcutEl = el('sys_startMenuShortcut');
         const res2 = await fetch('/api/settings', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 settings: state,
                 actions: {
-                    desktop_shortcut: el('sys_desktopShortcut').checked,
-                    start_menu_shortcut: el('sys_startMenuShortcut').checked,
+                    desktop_shortcut: isWindowsPlatform() && desktopShortcutEl ? desktopShortcutEl.checked : false,
+                    start_menu_shortcut: isWindowsPlatform() && startMenuShortcutEl ? startMenuShortcutEl.checked : false,
                     allow_firewall: el('sys_allowFirewall') ? el('sys_allowFirewall').checked : false
                 }
             })
@@ -114,7 +133,7 @@ async function saveSettings(e) {
         
         el('status').className = 'status-ok';
         const targetPort = el('sys_port').value || 3000;
-        setTimeout(() => window.location.href = `http://127.0.0.1:${targetPort}/settings`, 1000);
+        setTimeout(() => window.location.href = `http://127.0.0.1:${targetPort}/settings`, 350);
     } catch(e) {
         alert("Save Error: " + e.message);
     }

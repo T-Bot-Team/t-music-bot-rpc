@@ -109,6 +109,7 @@ pub async fn start_rpc_handler(state: AppState, rpc_rx: std_mpsc::Receiver<RpcCo
                 };
 
                 let mut auth_task: Option<tokio::task::JoinHandle<()>> = None;
+                let mut reconnect_now = false;
 
                 loop {
                     if state.read().await.is_shutting_down { break; }
@@ -118,17 +119,16 @@ pub async fn start_rpc_handler(state: AppState, rpc_rx: std_mpsc::Receiver<RpcCo
                             if let Ok(msg) = res {
                                 if let Ok(m) = serde_json::from_str::<Value>(&msg) {
                                     if m["type"] == "settings_update" {
-                                        // 🚀 Check if auth credentials actually changed. If not, ignore the disconnect!
+                                        // Check if auth credentials actually changed. If not, keep WS open.
                                         let new_creds = {
                                             let s = state.read().await;
                                             s.settings.as_ref().map(|st| (st.code.clone(), st.user_id.clone())).unwrap_or_default()
                                         };
                                         
                                         if new_creds != current_creds {
-                                            info!("[WS] Auth credentials updated. Reconnecting to bridge...");
+                                            info!("[WS] Auth credentials updated. Reconnecting immediately...");
+                                            reconnect_now = true;
                                             break;
-                                        } else {
-                                            // Visualizer/Overlay settings updated. No need to drop the bridge connection.
                                         }
                                     }
                                 }
@@ -227,7 +227,9 @@ pub async fn start_rpc_handler(state: AppState, rpc_rx: std_mpsc::Receiver<RpcCo
                     }
                 }
                 { let mut s = state.write().await; s.ws_status = "Disconnected".to_string(); s.rpc_status = "Disconnected".to_string(); }
-                tokio::time::sleep(Duration::from_secs(5)).await;
+                if !reconnect_now {
+                    tokio::time::sleep(Duration::from_secs(5)).await;
+                }
             }
             Err(e) => {
                 info!("[WS] Connection failed: {}. Retrying in 5s...", e);

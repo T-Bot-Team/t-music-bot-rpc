@@ -36,6 +36,16 @@ pub async fn overlay_handler(
     ).into_response()
 }
 
+const fn current_platform() -> &'static str {
+    if cfg!(target_os = "windows") {
+        "windows"
+    } else if cfg!(target_os = "macos") {
+        "macos"
+    } else {
+        "linux"
+    }
+}
+
 pub async fn settings_gui_handler(
     State((state, _)): State<(AppState, Arc<ServerHandle>)>,
 ) -> impl IntoResponse {
@@ -53,6 +63,7 @@ pub async fn settings_gui_handler(
     let settings_json = serde_json::to_string(settings).unwrap_or_default();
     let injected = html
         .replace("window.__SETTINGS__ = null;", &format!("window.__SETTINGS__ = {};", settings_json))
+        .replace("window.__PLATFORM__ = \"unknown\";", &format!("window.__PLATFORM__ = \"{}\";", current_platform()))
         .replace("{app_version}", env!("CARGO_PKG_VERSION"));
     (
         axum::http::StatusCode::OK,
@@ -77,7 +88,9 @@ pub async fn setup_gui_handler(
     if has_token || (!code.is_empty() && code.len() == 6) {
         return axum::response::Redirect::to("/settings").into_response();
     }
-    Html(include_str!("../ui/setup.html")).into_response()
+    let injected = include_str!("../ui/setup.html")
+        .replace("window.__PLATFORM__ = \"unknown\";", &format!("window.__PLATFORM__ = \"{}\";", current_platform()));
+    Html(injected).into_response()
 }
 
 pub async fn get_devices_handler() -> impl IntoResponse {
@@ -314,6 +327,7 @@ pub async fn get_status_handler(
             "wsStatus": s.ws_status,
             "rpcStatus": s.rpc_status,
             "isLinked": is_linked,
+            "platform": current_platform(),
         })),
     )
 }
