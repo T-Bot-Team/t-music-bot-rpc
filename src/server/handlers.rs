@@ -304,12 +304,18 @@ pub async fn get_status_handler(
 ) -> impl IntoResponse {
     let s = state.read().await;
     let is_linked = s.settings.as_ref().map(|st| st.session_token.is_some()).unwrap_or(false);
-    axum::Json(json!({
-        "arrpcDetected": s.arrpc_detected,
-        "wsStatus": s.ws_status,
-        "rpcStatus": s.rpc_status,
-        "isLinked": is_linked,
-    }))
+    (
+        [
+            (axum::http::header::ACCESS_CONTROL_ALLOW_ORIGIN, "*"),
+            (axum::http::header::HeaderName::from_static("access-control-allow-private-network"), "true"),
+        ],
+        axum::Json(json!({
+            "arrpcDetected": s.arrpc_detected,
+            "wsStatus": s.ws_status,
+            "rpcStatus": s.rpc_status,
+            "isLinked": is_linked,
+        })),
+    )
 }
 
 pub async fn open_settings_file_handler() -> impl IntoResponse {

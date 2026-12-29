@@ -15,13 +15,16 @@
     --bg: #0c0c0e;
     --surface: #16161a;
     --surface-raised: #1f1f24;
-    --border: #3e3e4a;
+    --border: #2f2f39;
+    --border-strong: #3e3e4a;
     --accent: #38bdf8;
     --accent-glow: rgba(56, 189, 248, 0.4);
     --text: #ffffff;
     --text-dim: #94a3b8;
     --track: #2a2a32;
     --success: #10b981;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    color-scheme: dark;
 }
 
 body { 
@@ -33,7 +36,44 @@ body {
     padding-bottom: 120px;
     display: flex;
     justify-content: center;
+    -webkit-font-smoothing: antialiased;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
 }
+
+body::-webkit-scrollbar { width: 8px; }
+body::-webkit-scrollbar-track { background: transparent; }
+body::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+
+.ui-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.header-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-raised);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 700;
+    transition: border-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.header-link-btn:hover { border-color: var(--accent); color: var(--accent); }
+.header-link-btn:active { transform: scale(0.97); }
 
 .container { 
     width: 100%;
@@ -45,17 +85,18 @@ header {
     display: flex; 
     justify-content: space-between; 
     align-items: center; 
-    padding-bottom: 40px;
-    animation: fadeIn 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    padding-bottom: 32px;
     max-width: 1000px;
     margin: 0 auto;
     width: 100%;
     box-sizing: border-box;
+    flex-wrap: wrap;
+    gap: 16px;
 }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 
 .header-left { display: flex; align-items: center; gap: 20px; }
-.header-left img { width: 56px; height: 56px; border-radius: 16px; border: 2px solid var(--accent); box-shadow: 0 0 20px var(--accent-glow); opacity: 0; transition: opacity 0.4s ease; }
+.header-left img { width: 56px; height: 56px; border-radius: 16px; border: 2px solid var(--accent); box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.6); opacity: 1; }
 .header-left img.loaded { opacity: 1; }
 h1 { margin: 0; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
 .badge { background: var(--surface-raised); border: 1px solid var(--border); color: var(--accent); padding: 6px 14px; border-radius: 10px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; }
@@ -87,23 +128,16 @@ h1 { margin: 0; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
 
 .card { 
     background: var(--surface); 
-    border: 1px solid var(--border); 
+    border: 1px solid var(--border-strong); 
     border-radius: 24px; 
     padding: 28px; 
     box-sizing: border-box;
-    opacity: 0; 
-    animation: slideUpCard 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition: border-color 160ms var(--ease-out), box-shadow 200ms var(--ease-out);
 }
 .card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    border-color: rgba(56, 189, 248, 0.35);
+    box-shadow: 0 10px 36px rgba(0,0,0,0.35);
 }
-
-#card_general { animation-delay: 0.1s; }
-#card_overlay { animation-delay: 0.2s; }
-#card_colors { animation-delay: 0.25s; }
-#card_viz_settings { animation-delay: 0.3s; }
 
 .card-header { 
     font-size: 1.25rem; 
@@ -169,7 +203,7 @@ label {
     font-size: 1.05rem; 
     margin-bottom: 10px;
 }
-.val-display { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: var(--accent); background: var(--bg); padding: 2px 8px; border-radius: 12px !important; border: 1px solid var(--border); }
+.val-display { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-variant-numeric: tabular-nums; color: var(--accent); background: var(--bg); padding: 2px 8px; border-radius: 12px !important; border: 1px solid var(--border); }
 .desc { font-size: 0.85rem; color: var(--text-dim); margin-bottom: 8px; line-height: 1.4; }
 .color-section-title {
     font-family: inherit;
@@ -745,35 +779,38 @@ html {
 /* 🚀 QUICK JUMP NAVIGATION TAB BAR */
 .quick-nav {
     position: sticky;
-    top: 20px;
+    top: 16px;
     z-index: 1000;
     display: flex;
     gap: 8px;
-    background: rgba(18, 18, 22, 0.75);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: rgba(18, 18, 22, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     padding: 6px;
     border-radius: 16px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-strong);
     margin: 0 auto 30px auto;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-    animation: fadeIn 0.8s cubic-bezier(0.22, 1, 0.36, 1);
     align-self: center;
     width: max-content;
     max-width: 100%;
 }
 
 .nav-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     color: var(--text-dim);
     text-decoration: none;
     font-size: 0.85rem;
     font-weight: 700;
     padding: 8px 16px;
     border-radius: 10px;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 140ms var(--ease-out);
     user-select: none;
     border: 1px solid transparent;
 }
+.nav-item:active { transform: scale(0.97); }
 
 .nav-item:hover {
     color: var(--text);
@@ -808,6 +845,21 @@ html {
 @keyframes titleSpin {
     from { transform: rotate(0deg); }
     to { transform: rotate(-360deg); }
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+    button:active, .nav-item:active, .header-link-btn:active, .toggle-item:active {
+        transform: none !important;
+    }
 }
 
 
