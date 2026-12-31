@@ -3025,7 +3025,7 @@ dependencies = [
 
 [[package]]
 name = "t-music-bot-rpc"
-version = "2.1.2"
+version = "2.2.1"
 dependencies = [
  "axum",
  "base64",

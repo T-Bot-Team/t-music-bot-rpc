@@ -1,6 +1,6 @@
 [package]
 name = "t-music-bot-rpc"
-version = "2.1.2"
+version = "2.2.1"
 edition = "2021"
 
 [dependencies]
