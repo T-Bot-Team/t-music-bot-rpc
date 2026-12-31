@@ -435,63 +435,46 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // 🚀 QUICK NAV HIGHLIGHT OBSERVER
+    // Deterministic tabbed header navigation (replaces jittery IntersectionObserver scroll-spy).
     const cards = ['card_general', 'card_overlay', 'card_colors', 'card_viz_settings'];
-    const navItems = document.querySelectorAll('.nav-item');
-    const observerOptions = {
-        root: null,
-        rootMargin: '-5% 0px -45% 0px',
-        threshold: 0
-    };
-    
-    let ignoreObserver = false;
-    let observerTimeout = null;
+    const navItems = Array.from(document.querySelectorAll('.nav-item'));
 
-    const navObserver = new IntersectionObserver((entries) => {
-        if (ignoreObserver) return;
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const id = entry.target.id;
-                navItems.forEach(item => {
-                    if (item.getAttribute('href') === `#${id}`) {
-                        item.classList.add('active');
-                    } else {
-                        item.classList.remove('active');
-                    }
-                });
-            }
-        });
-    }, observerOptions);
-    cards.forEach(id => {
-        const target = document.getElementById(id);
-        if (target) navObserver.observe(target);
-    });
-
-    // Handle manual clicks to immediately highlight tabs
-    navItems.forEach(item => {
-        item.addEventListener('click', () => {
-            navItems.forEach(i => i.classList.remove('active'));
-            item.classList.add('active');
-            
-            ignoreObserver = true;
-            clearTimeout(observerTimeout);
-            observerTimeout = setTimeout(() => {
-                ignoreObserver = false;
-            }, 800);
-        });
-    });
-
-    // Fallback when scrolled to the very bottom
-    window.addEventListener('scroll', () => {
-        if (ignoreObserver) return;
-        if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 50) {
-            const visibleNavs = Array.from(navItems).filter(item => item.style.display !== 'none');
-            if (visibleNavs.length > 0) {
-                navItems.forEach(i => i.classList.remove('active'));
-                visibleNavs[visibleNavs.length - 1].classList.add('active');
-            }
+    function showSection(targetId, pushHash = false) {
+        if (!cards.includes(targetId)) targetId = 'card_general';
+        const navItem = navItems.find(item => item.getAttribute('href') === `#${targetId}`);
+        if (navItem && navItem.style.display === 'none') {
+            targetId = 'card_general';
         }
+        cards.forEach(id => {
+            const elCard = document.getElementById(id);
+            if (!elCard) return;
+            const isActive = id === targetId;
+            elCard.classList.toggle('is-tab-hidden', !isActive);
+            elCard.setAttribute('aria-hidden', String(!isActive));
+        });
+        navItems.forEach(item => {
+            const active = item.getAttribute('href') === `#${targetId}`;
+            item.classList.toggle('active', active);
+            if (active) item.setAttribute('aria-current', 'page');
+            else item.removeAttribute('aria-current');
+        });
+        if (pushHash && location.hash !== `#${targetId}`) {
+            history.replaceState(null, '', `#${targetId}`);
+        }
+        window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    navItems.forEach(item => {
+        item.addEventListener('click', (e) => {
+            e.preventDefault();
+            const href = item.getAttribute('href') || '#card_general';
+            showSection(href.replace(/^#/, ''), true);
+        });
     });
+
+    const initialHash = (location.hash || '').replace(/^#/, '');
+    showSection(cards.includes(initialHash) ? initialHash : 'card_general', false);
+    window.__showRpcSection = showSection;
 });
 
 function getDiff(original, current) {
