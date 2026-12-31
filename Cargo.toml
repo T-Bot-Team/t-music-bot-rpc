@@ -1,15 +1,12 @@
 [package]
 name = "t-music-bot-rpc"
-version = "2.1.1"
+version = "2.1.2"
 edition = "2021"
 
 [dependencies]
 # Async Engine
 tokio = { version = "1.0", features = ["rt", "rt-multi-thread", "macros", "net", "time", "sync", "io-util", "signal"] }
 futures-util = "0.3"
-
-# Discord RPC
-discord-rich-presence = "0.2"
 
 # Image Processing
 image = { version = "0.24", default-features = false, features = ["ico", "png"] }
@@ -22,7 +19,6 @@ rustfft = "6.1"
 axum = { version = "0.7", features = ["ws", "macros"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-tower-http = { version = "0.5", features = ["fs"] }
 tokio-tungstenite = { version = "0.24", features = ["native-tls"] }
 uuid = { version = "1.0", features = ["v4"] }
 
@@ -38,7 +34,6 @@ winit = "0.30"
 chrono = "0.4"
 
 # Utils
-rand = "0.9"
 base64 = "0.22"
 ctrlc = "3.5.2"
 self-replace = "1.5"
