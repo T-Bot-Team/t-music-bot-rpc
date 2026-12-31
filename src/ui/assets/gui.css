@@ -279,6 +279,8 @@ select { display: none !important; }
 
 @media (max-width: 780px) {
     body { padding-bottom: 140px; }
+    .topbar-inner { justify-content: space-between; }
+    .header-right { margin-left: auto; }
     .topbar-nav { display: none; }
     .toggle-grid { grid-template-columns: 1fr; }
     .connection-row { flex-direction: column; gap: 10px; }
