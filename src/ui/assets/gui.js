@@ -435,46 +435,71 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Deterministic tabbed header navigation (replaces jittery IntersectionObserver scroll-spy).
+    // Clean anchor scroll-jump navigation (keeps all enabled cards visible and scrollable on mobile and desktop).
     const cards = ['card_general', 'card_overlay', 'card_colors', 'card_viz_settings'];
     const navItems = Array.from(document.querySelectorAll('.nav-item'));
+    let scrollLockUntil = 0;
+    let scrollTicking = false;
 
-    function showSection(targetId, pushHash = false) {
-        if (!cards.includes(targetId)) targetId = 'card_general';
-        const navItem = navItems.find(item => item.getAttribute('href') === `#${targetId}`);
-        if (navItem && navItem.style.display === 'none') {
-            targetId = 'card_general';
-        }
-        cards.forEach(id => {
-            const elCard = document.getElementById(id);
-            if (!elCard) return;
-            const isActive = id === targetId;
-            elCard.classList.toggle('is-tab-hidden', !isActive);
-            elCard.setAttribute('aria-hidden', String(!isActive));
-        });
+    function setActiveNav(targetId) {
         navItems.forEach(item => {
             const active = item.getAttribute('href') === `#${targetId}`;
             item.classList.toggle('active', active);
             if (active) item.setAttribute('aria-current', 'page');
             else item.removeAttribute('aria-current');
         });
-        if (pushHash && location.hash !== `#${targetId}`) {
-            history.replaceState(null, '', `#${targetId}`);
+    }
+
+    function updateActiveNavFromScroll() {
+        scrollTicking = false;
+        if (Date.now() <= scrollLockUntil) return;
+        const visibleCards = cards
+            .map(id => document.getElementById(id))
+            .filter(node => node && node.style.display !== 'none' && getComputedStyle(node).display !== 'none');
+        if (visibleCards.length === 0) return;
+
+        const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+        let currentId = visibleCards[0].id;
+        if (atBottom) {
+            currentId = visibleCards[visibleCards.length - 1].id;
+        } else {
+            for (const card of visibleCards) {
+                if (card.getBoundingClientRect().top <= 120) {
+                    currentId = card.id;
+                }
+            }
         }
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        setActiveNav(currentId);
     }
 
     navItems.forEach(item => {
         item.addEventListener('click', (e) => {
             e.preventDefault();
-            const href = item.getAttribute('href') || '#card_general';
-            showSection(href.replace(/^#/, ''), true);
+            const targetId = (item.getAttribute('href') || '#card_general').replace(/^#/, '');
+            const card = document.getElementById(targetId);
+            if (!card) return;
+            setActiveNav(targetId);
+            scrollLockUntil = Date.now() + 700;
+            card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (location.hash !== `#${targetId}`) {
+                history.replaceState(null, '', `#${targetId}`);
+            }
         });
     });
 
+    window.addEventListener('scroll', () => {
+        if (!scrollTicking) {
+            scrollTicking = true;
+            requestAnimationFrame(updateActiveNavFromScroll);
+        }
+    }, { passive: true });
+
     const initialHash = (location.hash || '').replace(/^#/, '');
-    showSection(cards.includes(initialHash) ? initialHash : 'card_general', false);
-    window.__showRpcSection = showSection;
+    if (cards.includes(initialHash)) {
+        setActiveNav(initialHash);
+    } else {
+        updateActiveNavFromScroll();
+    }
 });
 
 function getDiff(original, current) {
