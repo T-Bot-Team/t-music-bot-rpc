@@ -79,7 +79,7 @@ pub async fn start_rpc_handler(state: AppState, rpc_rx: std_mpsc::Receiver<RpcCo
         match connect_async(request).await {
             Ok((mut ws_stream, _)) => {
                 info!("[WS] Connected");
-                { let mut s = state.write().await; s.ws_status = "Connected".to_string(); }
+                { let mut s = state.write().await; s.ws_status = "Waiting for pairing".to_string(); }
                 
                 let (msg_tx, mut msg_rx) = mpsc::channel::<Message>(128);
                 let _ = ws_stream.send(Message::Text(json!({"type": "connect"}).to_string())).await;
@@ -164,6 +164,7 @@ pub async fn start_rpc_handler(state: AppState, rpc_rx: std_mpsc::Receiver<RpcCo
                                             }
                                             Some("authenticated") => {
                                                 info!("[Auth] Bridge Connection OK");
+                                                { let mut s = state.write().await; s.ws_status = "Connected".to_string(); }
                                                 
                                                 // 🚀 TOKEN EXCHANGE: If the server provided a session token, save it for future auto-reconnects
                                                 if let Some(token) = m.get("token").and_then(|t| t.as_str()) {
@@ -200,16 +201,21 @@ pub async fn start_rpc_handler(state: AppState, rpc_rx: std_mpsc::Receiver<RpcCo
                                                 let is_auth_err = m["type"] == "auth_failed" || m["message"].as_str().map(|msg| msg.contains("auth") || msg.contains("token") || msg.contains("code") || msg.contains("Invalid")).unwrap_or(false);
                                                 if is_auth_err {
                                                     let mut s = state.write().await;
+                                                    let mut cleared = false;
                                                     if let Some(st) = s.settings.as_mut() {
                                                         if st.session_token.is_some() || st.code.as_ref().map(|c| !c.is_empty()).unwrap_or(false) {
                                                             info!("[Auth] Session Token rejected by server. Clearing stale credentials...");
                                                             st.session_token = None;
                                                             st.code = None;
                                                             crate::config::save_settings(st);
+                                                            cleared = true;
                                                             
                                                             // 🚀 SYNC GUI: Notify the overlay/GUI that settings changed
                                                             let _ = s.overlay_tx.send(json!({ "type": "settings_update" }).to_string());
                                                         }
+                                                    }
+                                                    if cleared {
+                                                        s.ws_status = "Waiting for pairing".to_string();
                                                     }
                                                 }
                                             }

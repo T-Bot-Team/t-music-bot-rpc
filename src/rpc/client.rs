@@ -19,6 +19,7 @@ pub async fn authenticate(ws_tx: mpsc::Sender<Message>, state: AppState, _client
         };
 
         if uid.is_empty() {
+            state.write().await.ws_status = "Waiting for pairing".to_string();
             if last_log_state != 1 {
                 info!("[Auth] Waiting for User ID. Required for server security.");
                 last_log_state = 1;
@@ -31,6 +32,7 @@ pub async fn authenticate(ws_tx: mpsc::Sender<Message>, state: AppState, _client
         }
 
         if code.len() == 6 {
+            state.write().await.ws_status = "Authenticating...".to_string();
             let auth_msg = json!({ "type": "authenticate", "userId": uid, "code": code, "clientType": "desktop", "version": APP_VERSION });
             if ws_tx.send(Message::Text(auth_msg.to_string())).await.is_err() { break; }
             info!("[Auth] Authenticating with Pairing Code. Linking to Discord User: {}", uid);
@@ -39,6 +41,7 @@ pub async fn authenticate(ws_tx: mpsc::Sender<Message>, state: AppState, _client
 
         if let Some(t) = token {
             if !t.is_empty() {
+                state.write().await.ws_status = "Authenticating...".to_string();
                 let auth_msg = json!({ "type": "authenticate", "userId": uid, "token": t, "clientType": "desktop", "version": APP_VERSION });
                 if ws_tx.send(Message::Text(auth_msg.to_string())).await.is_err() { break; }
                 info!("[Auth] Authenticating with secure Session Token...");
@@ -46,6 +49,7 @@ pub async fn authenticate(ws_tx: mpsc::Sender<Message>, state: AppState, _client
             }
         }
 
+        state.write().await.ws_status = "Waiting for pairing".to_string();
         if last_log_state != 2 {
             info!("[Auth] Waiting for valid 6-digit Pairing Code...");
             last_log_state = 2;
