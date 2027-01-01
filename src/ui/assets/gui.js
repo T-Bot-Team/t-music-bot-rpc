@@ -182,16 +182,16 @@ function applyConditionalVisibility() {
     const navViz = el('nav_viz');
     if (navViz) navViz.style.display = (overlayEnabled && vizEnabled) ? 'inline-block' : 'none';
     
-    // 🚀 OBS Guide with animation
+    // OBS Guide
     const guide = el('obs_guide');
     if (overlayEnabled) guide.classList.remove('hidden');
     else guide.classList.add('hidden');
 
-    // 🚀 FPS toggle visibility (only for Full Cinematic mode)
+    // FPS toggle visibility (only for Full Cinematic mode)
     const fpsToggle = el('wrap_fps_toggle');
     if (fpsToggle) fpsToggle.style.display = (vizEnabled && layout === 'full') ? 'flex' : 'none';
     
-    // 🚀 Global Sync (Cover Art) Logic
+    // Global Sync (Cover Art) Logic
     const syncEnabled = el('overlay_globalSync').checked;
     const shuffleEnabled = el('bg_grad_random').checked;
     const colorsLocked = syncEnabled || shuffleEnabled;
@@ -212,7 +212,7 @@ function applyConditionalVisibility() {
         if (card) {
             card.style.opacity = colorsLocked ? '0.65' : '1';
             card.style.pointerEvents = colorsLocked ? 'none' : 'auto';
-            card.style.transition = 'all 0.3s ease';
+            card.style.transition = 'opacity 180ms cubic-bezier(0.22, 1, 0.36, 1)';
             card.classList.toggle('locked', colorsLocked);
             
             // Add a "Controlled by Sync" overlay if not present
@@ -315,7 +315,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
     
-    // 🚀 Watch sliders for preset matches
+    // Watch sliders for preset matches
     document.querySelectorAll('input[type="range"]').forEach(input => {
         input.addEventListener('input', checkActivePreset);
     });
@@ -375,7 +375,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // 🚀 COLOR PALETTE RESET BUTTONS
+    // COLOR PALETTE RESET BUTTONS
     document.querySelectorAll('label, .color-section-title').forEach(titleEl => {
         const text = titleEl.textContent ? titleEl.textContent.trim() : titleEl.innerText;
         if (text === 'Text Palette' || text === 'Border Style' || text === 'Accent Highlights' || text === 'Color Customization') {
@@ -513,7 +513,7 @@ function getDiff(original, current) {
             const subDiff = getDiff(oldVal || {}, newVal);
             if (Object.keys(subDiff).length > 0) diff[key] = subDiff;
         } else {
-            // 🚀 Normalize for comparison: Numbers to strings, casing, etc.
+            // Normalize for comparison: Numbers to strings, casing, etc.
             const nS = (v) => (v === null || v === undefined) ? "" : String(v).toLowerCase();
             if (nS(oldVal) !== nS(newVal)) {
                 diff[key] = newVal;
@@ -538,7 +538,7 @@ function buildUIState() {
                 bottom: 'transparent'
             };
         }
-        // 🚀 Normalize to lowercase hex for reliable diffing
+        // Normalize to lowercase hex for reliable diffing
         const top = stripAlpha(pickers[`${prefix}_top`].getColor().toHEXA().toString()).toLowerCase();
         const bot = stripAlpha(pickers[`${prefix}_bot`].getColor().toHEXA().toString()).toLowerCase();
         return { 
@@ -1182,7 +1182,7 @@ if (logo) {
     else logo.onload = () => logo.classList.add('loaded');
 }
 
-// 🚀 PREMIUM CUSTOM SELECT DROPDOWN LOGIC
+// CUSTOM SELECT DROPDOWN LOGIC
 const initCustomSelects = () => {
     document.querySelectorAll('select').forEach(select => {
         if (select.closest('.custom-select-wrapper')) return; // Already wrapped
